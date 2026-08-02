@@ -1,0 +1,172 @@
+# Usar no dbdiagram.io
+
+
+Table users {
+  id uuid [pk]
+  full_name varchar
+  email varchar [unique]
+  password_hash varchar
+  role varchar
+  status varchar
+  created_at timestamp
+}
+
+Table permissions {
+  id uuid [pk]
+  name varchar
+  description varchar
+}
+
+Table user_permissions {
+  user_id uuid
+  permission_id uuid
+}
+
+Ref: users.id < user_permissions.user_id
+Ref: permissions.id < user_permissions.permission_id
+
+Table customers {
+  id uuid [pk]
+  company_name varchar
+  industry varchar
+  segment varchar
+  country varchar
+}
+
+Table contracts {
+  id uuid [pk]
+  customer_id uuid
+  product varchar
+  start_date date
+  end_date date
+  status varchar
+}
+
+Table usage_metrics {
+  id uuid [pk]
+  contract_id uuid
+  active_users int
+  licensed_users int
+  monthly_consumption decimal
+  collected_at timestamp
+}
+
+Table support_tickets {
+  id uuid [pk]
+  customer_id uuid
+  severity varchar
+  status varchar
+  opened_at timestamp
+  closed_at timestamp
+}
+
+Table customer_success_notes {
+  id uuid [pk]
+  customer_id uuid
+  author varchar
+  note text
+  created_at timestamp
+}
+
+Ref: customers.id < contracts.customer_id
+Ref: contracts.id < usage_metrics.contract_id
+Ref: customers.id < support_tickets.customer_id
+Ref: customers.id < customer_success_notes.customer_id
+
+Table dashboards {
+  id uuid [pk]
+  name varchar
+  owner uuid
+}
+
+Table kpis {
+  id uuid [pk]
+  dashboard_id uuid
+  name varchar
+  value decimal
+  calculated_at timestamp
+}
+
+Ref: dashboards.id < kpis.dashboard_id
+
+Table notifications {
+  id uuid [pk]
+  user_id uuid
+  title varchar
+  message text
+  type varchar
+  status varchar
+  created_at timestamp
+}
+
+Table churn_predictions {
+  id uuid [pk]
+  customer_id uuid
+  risk_score decimal
+  risk_level varchar
+  prediction_date timestamp
+}
+
+Table churn_factors {
+  id uuid [pk]
+  prediction_id uuid
+  factor varchar
+  weight decimal
+}
+
+Ref: churn_predictions.id < churn_factors.prediction_id
+
+Table opportunities {
+  id uuid [pk]
+  customer_id uuid
+  type varchar
+  product varchar
+  probability decimal
+  expected_revenue decimal
+  created_at timestamp
+}
+
+Table similar_accounts {
+  id uuid [pk]
+  opportunity_id uuid
+  similar_customer varchar
+  similarity_score decimal
+}
+
+Ref: opportunities.id < similar_accounts.opportunity_id
+
+Table briefings {
+  id uuid [pk]
+  customer_id uuid
+  executive_id uuid
+  summary text
+  risk_summary text
+  opportunity_summary text
+  created_at timestamp
+}
+
+Table briefing_sections {
+  id uuid [pk]
+  briefing_id uuid
+  title varchar
+  content text
+}
+
+Ref: briefings.id < briefing_sections.briefing_id
+
+Table playbooks {
+  id uuid [pk]
+  title varchar
+  scenario varchar
+  content text
+}
+
+Table playbook_steps {
+  id uuid [pk]
+  playbook_id uuid
+  step_order int
+  description text
+}
+
+Ref: playbooks.id < playbook_steps.playbook_id
+
